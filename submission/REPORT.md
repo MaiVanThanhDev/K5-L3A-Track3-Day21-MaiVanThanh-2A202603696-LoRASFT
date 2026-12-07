@@ -1,6 +1,6 @@
 # LAB 21 · Báo cáo (1 trang)
 
-Nhóm: Mai Văn Thành (cá nhân) · Máy: Colab T4 (fp16) · Adapter: live do nhóm train
+Nhóm: Mai Văn Thành (cá nhân) · Máy: Colab T4 (fp16) cho train và §3, RTX 3050 local cho export §4 · Adapter: live do nhóm train
 Đường: LogiX · Model: Qwen3-0.6B
 Repo: K5-L3A-Track3-Day21-MaiVanThanh-2A202603696-LoRASFT · Thành viên và đóng góp: xem `TEAM.md`
 Link adapter: https://drive.google.com/drive/folders/1DPFWT8ldSZhJ1UcBYlb422TSva3j5MP3?usp=sharing · Link GGUF: [điền link Drive thư mục GGUF] · Công cụ AI đã dùng: Claude Code (đọc yêu cầu, kiểm tra deliverable, soạn báo cáo từ số trong `results/`)
@@ -25,15 +25,19 @@ Split theo `task_id`: 360 task tool train, 60 task tool dev. Task dev không và
 Base zero-shot chỉ đạt pass^k 0.07, nên baseline được chọn là few-shot (0.27). Kết luận: adapter (prompt zero) thắng rõ prompt mạnh nhất của base trên contract tool, pass^k từ 0.27 lên 0.97 (pass^1 từ 0.30 lên 0.98). Token cho mỗi task giải được giảm khoảng 3.9 lần (13283 → 3418), vì không cần ví dụ few-shot trong prompt và ít lượt hỏng hơn. Trên SQL, contract không được train, adapter không làm hỏng mà còn tăng nhẹ (0.17 → 0.23, format 0.68 → 0.86). Tuy vậy, với 60 task và k=3, mức chênh +0.07 có thể nằm trong nhiễu, nên chúng tôi chỉ kết luận là "không thấy regression", không nói là "SQL tốt lên".
 
 ## 4 · Export
+Chạy lại 30 task dev đầu tiên của contract tool (`--limit 30`), k=3, prompt zero, qua `llama-server --jinja` (llama.cpp b12977, bản CUDA, máy local RTX 3050 6 GB). Tất cả run gắn nhãn `live`. Điểm trước export được tính lại trên đúng 30 task đó.
+
 | file | MB | pass^k |
 |---|---|---|
-| trước export (HF) | — | [số] |
-| [điền file] | [số] | [số] |
+| trước export (HF) | — | 0.97 |
+| n21-f16.gguf | 1198.2 | 0.97 |
+| n21-Q8_0.gguf | 639.4 | 0.97 |
+| n21-Q4_K_M.gguf | 396.7 | 0.93 |
 
-[viết 1–2 câu: export có làm mất gì không? template có nằm trong GGUF không?]
+Bản f16 và Q8_0 giữ nguyên điểm (pass^k 0.97, pass^1 0.99, format 1.00). Bản Q4_K_M mất 1 task trên 30 (pass^k 0.93, pass^1 0.98), format vẫn 1.00. Với 30 task, mức chênh này nhỏ và có thể là nhiễu, nhưng nếu cần an toàn thì nên dùng Q8_0. Chat template nằm trong GGUF (`tokenizer.chat_template`, 4168 ký tự), và server dùng chính template đó (`--jinja`, có gửi `enable_thinking=false`). Vì format không giảm, template trong GGUF khớp với lúc train.
 
 ## 5 · Điều chúng tôi chưa chắc
-- Adapter dùng ở §2–§4 là một bản duy nhất, chính là bản trong link Drive. Có một lần train lại sau đó (cùng config, cùng seed, 11.6 phút) nhưng bản đó bị mất khi Colab reset, không được dùng để chấm hay export.
+- Adapter dùng ở §2–§4 là một bản duy nhất, chính là bản trong link Drive (§4 tải lại từ link đó về máy local để export). Có một lần train lại sau đó (cùng config, cùng seed, 11.6 phút) nhưng bản đó bị mất khi Colab reset, không được dùng để chấm hay export.
 - Số lượng nhỏ: 60 task dev mỗi contract, k=3, một seed (21), một lần train. Chưa đo phương sai giữa các seed, nên khoảng chênh nhỏ (như regression SQL +0.07) chưa đủ tin cậy.
 - Adapter đạt 0.97 trên dev được sinh từ cùng thế giới LogiX và cùng phân phối với train (chỉ khác `task_id`). Đây là held-out theo task, không phải theo miền, nên chưa nói được gì về tác vụ ngoài LogiX.
 - Regression chỉ đo một contract (SQL) bằng prompt few-shot. Các năng lực khác của model (hội thoại tự do, suy luận) không được đo.
