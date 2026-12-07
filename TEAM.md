@@ -4,7 +4,7 @@ Tên nhóm: MaiVanThanh (cá nhân) · Lớp: L3A · Repo: K5-L3A-Track3-Day21-M
 
 | STT | Họ và tên | MSSV | Vai trò | Đã nộp link LMS |
 |---|---|---|---|---|
-| 1 | Mai Văn Thành (trưởng nhóm) | 2A202603696 | Làm toàn bộ CP1–CP4 | chưa |
+| 1 | Mai Văn Thành (trưởng nhóm) | 2A202603696 | Làm toàn bộ CP1–CP4 | rồi |
 
 # Cá nhân
 
