@@ -3,7 +3,7 @@
 Nhóm: Mai Văn Thành (cá nhân) · Máy: Colab T4 (fp16) cho train và §3, RTX 3050 local cho export §4 · Adapter: live do nhóm train
 Đường: LogiX · Model: Qwen3-0.6B
 Repo: K5-L3A-Track3-Day21-MaiVanThanh-2A202603696-LoRASFT · Thành viên và đóng góp: xem `TEAM.md`
-Link adapter: https://drive.google.com/drive/folders/1DPFWT8ldSZhJ1UcBYlb422TSva3j5MP3?usp=sharing · Link GGUF: [điền link Drive thư mục GGUF] · Công cụ AI đã dùng: Claude Code (đọc yêu cầu, kiểm tra deliverable, soạn báo cáo từ số trong `results/`)
+Link adapter: https://drive.google.com/drive/folders/1DPFWT8ldSZhJ1UcBYlb422TSva3j5MP3?usp=sharing · Link GGUF: https://drive.google.com/drive/folders/1Il_JK8as7RJzkFgf0SQm2UDhqS06SQW6?usp=drive_link (n21-f16, n21-Q8_0, n21-Q4_K_M) · Công cụ AI đã dùng: Claude Code (đọc yêu cầu, kiểm tra deliverable, soạn báo cáo từ số trong `results/`)
 
 ## 1 · Mask audit
 Chỉ quyết định cuối của mỗi dòng (`<tool_call>…</tool_call><|im_end|>`) được tính loss: 37/1194 token (~3%). System prompt, câu của user, các tool call ở lượt trước và toàn bộ `<tool_response>` đều bị mask. Tool result là lời của thế giới (database trả về), không phải của model. Nếu học nó, model sẽ tự bịa kết quả tool thay vì dừng lại chờ. Mỗi quyết định được tách thành một dòng, nên prompt lúc inference luôn là prefix của text train. Nếu render cả trajectory thành một chuỗi thì chỉ 1/4 lượt đạt điều này.
